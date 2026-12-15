@@ -1,0 +1,214 @@
+@font-face {
+  font-family: Gabarito;
+  src: url(fonts/gabarito.woff2) format("woff2");
+  font-weight: 400 900;
+  font-display: swap;
+}
+
+* {
+  box-sizing: border-box;
+  min-width: 0;
+  margin: 0;
+}
+
+:root {
+  color-scheme: light;
+  --gap: clamp(16px, 2vw, 30px);
+}
+
+body {
+  max-width: 1720px;
+  margin-inline: auto;
+  padding: var(--gap);
+  background: #e7e5e1;
+  color: #1d1b18;
+  font: 17px/1.45 Gabarito, system-ui, sans-serif;
+}
+
+a {
+  color: inherit;
+  text-underline-offset: 0.18em;
+}
+
+/* Kept for screen readers and search engines only. */
+h1 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+main {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--gap);
+}
+
+/* One game is one card: its picture, and under it its name on a field of its own colour.
+   The whole card links to the game. */
+article {
+  container-type: inline-size;
+  position: relative;
+  display: grid;
+  grid-template-rows: auto auto 1fr auto;
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--field);
+  color: var(--ink);
+}
+
+article picture {
+  overflow: hidden;
+}
+
+article img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+h2 {
+  font-weight: 800;
+  line-height: 1.05;
+  padding: 18px 20px 8px;
+  font-size: clamp(18px, 6.2cqi, 27px); /* by the card's width, so a name stays on one line */
+}
+
+h2 a {
+  text-decoration: none;
+}
+
+h2 a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+article p {
+  padding: 0 20px;
+  text-wrap: pretty;
+}
+
+article footer {
+  padding: 14px 20px 20px;
+  font-size: 15px;
+}
+
+/* Above the link that covers the card, with room for a finger. */
+article footer a {
+  position: relative;
+  z-index: 2;
+  display: inline-block;
+  margin: -10px;
+  padding: 10px;
+}
+
+article:hover h2 a {
+  text-decoration: underline;
+  text-decoration-thickness: 0.09em;
+}
+
+article:has(footer a:hover) h2 a {
+  text-decoration: none;
+}
+
+h2 a:focus-visible {
+  outline: none;
+}
+
+article:has(h2 a:focus-visible) {
+  outline: 4px solid #1d1b18;
+  outline-offset: 3px;
+}
+
+a:focus-visible {
+  outline: 3px solid;
+  outline-offset: -4px;
+}
+
+/* Three columns: the first game spans them all, and the other nine fill three rows. */
+@media (min-width: 1081px) {
+  .lead {
+    grid-column: 1 / -1;
+  }
+
+  .lead h2 {
+    font-size: 38px;
+  }
+}
+
+/* Two columns: ten equal cards. */
+@media (max-width: 1080px) {
+  main {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 680px) {
+  main {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* With a mouse, the description waits for the pointer (or the keyboard) to reach the card, then
+   covers the foot of the picture. Touch screens cannot hover, so there it is always shown. */
+@media (hover: hover) {
+  article {
+    grid-template: auto auto / 1fr auto;
+    align-items: baseline;
+  }
+
+  article picture,
+  article p {
+    grid-area: 1 / 1 / 2 / -1;
+  }
+
+  article p {
+    align-self: end;
+    padding-top: 16px;
+    z-index: 0; /* over the zoomed picture, under the link */
+    background: var(--field);
+    opacity: 0;
+    transition: opacity 0.15s;
+  }
+
+  article:hover p,
+  article:has(:focus-visible) p {
+    opacity: 1;
+  }
+
+  h2 {
+    padding: 18px 0 20px 20px;
+  }
+
+  article footer {
+    padding-block: 0;
+  }
+}
+
+/* The wide card has room for the description next to the name. */
+@media (hover: hover) and (min-width: 1081px) {
+  .lead {
+    grid-template-columns: auto 1fr auto;
+  }
+
+  .lead p {
+    grid-area: 2 / 2;
+    align-self: baseline;
+    padding-block: 0;
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  article img {
+    transition: transform 0.45s ease-out;
+  }
+
+  article:hover img,
+  article:has(:focus-visible) img {
+    transform: scale(1.07);
+  }
+}
