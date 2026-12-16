@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Same look as the top-bar logo tile: sun yellow, ink outline, cockpit-orange plane -->
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="#ffd43b" stroke="#26304a" stroke-width="4"/>
+  <g transform="rotate(-12 32 32)" stroke="#26304a" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M25 26a9.5 10.5 0 0 1 19 0z" fill="#a5e8ff"/>
+    <path d="M10 16h7l6 10h18q10 0 10 10t-10 10H25Q12 44 10 16z" fill="#ff7043"/>
+    <path d="M22 37h17" stroke-width="5.5" fill="none"/>
+    <path d="M54 25v22" stroke-width="4.5" fill="none"/>
+  </g>
+</svg>

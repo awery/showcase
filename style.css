@@ -42,7 +42,6 @@ h1 {
 
 main {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
   gap: var(--gap);
 }
 
@@ -63,17 +62,33 @@ article picture {
   overflow: hidden;
 }
 
-article img {
+picture img {
   display: block;
   width: 100%;
   height: auto;
 }
 
 h2 {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4em;
   font-weight: 800;
   line-height: 1.05;
   padding: 18px 20px 8px;
   font-size: clamp(18px, 6.2cqi, 27px); /* by the card's width, so a name stays on one line */
+}
+
+/* The game's own favicon, on a light tile because some share their colour with the card. */
+h2 img {
+  flex: none;
+  width: 1.35em;
+  height: 1.35em;
+  position: relative; /* centred on the name */
+  top: 0.34em;
+  margin-top: -0.34em;
+  padding: 0.14em;
+  border-radius: 0.32em;
+  background: #fffdf8;
 }
 
 h2 a {
@@ -129,14 +144,19 @@ a:focus-visible {
   outline-offset: -4px;
 }
 
-/* Three columns: the first game spans them all, and the other nine fill three rows. */
+/* Rows of two, three, three and two: the first and last pairs get half the width each. */
 @media (min-width: 1081px) {
-  .lead {
-    grid-column: 1 / -1;
+  main {
+    grid-template-columns: repeat(6, 1fr);
   }
 
-  .lead h2 {
-    font-size: 38px;
+  article {
+    grid-column: span 2;
+  }
+
+  article:nth-child(-n + 2),
+  article:nth-last-child(-n + 2) {
+    grid-column: span 3;
   }
 }
 
@@ -154,7 +174,7 @@ a:focus-visible {
 }
 
 /* With a mouse, the description waits for the pointer (or the keyboard) to reach the card, then
-   covers the foot of the picture. Touch screens cannot hover, so there it is always shown. */
+   fades in over the foot of the picture. Touch screens cannot hover, so there it is always shown. */
 @media (hover: hover) {
   article {
     grid-template: auto auto / 1fr auto;
@@ -168,9 +188,15 @@ a:focus-visible {
 
   article p {
     align-self: end;
-    padding-top: 16px;
+    padding-top: 64px;
     z-index: 0; /* over the zoomed picture, under the link */
-    background: var(--field);
+    /* Fades in above the first line, so the words themselves sit on a nearly solid colour. */
+    background: linear-gradient(
+      transparent,
+      color-mix(in srgb, var(--field) 45%, transparent) 30px,
+      color-mix(in srgb, var(--field) 88%, transparent) 62px,
+      var(--field) 88px
+    );
     opacity: 0;
     transition: opacity 0.15s;
   }
@@ -189,26 +215,13 @@ a:focus-visible {
   }
 }
 
-/* The wide card has room for the description next to the name. */
-@media (hover: hover) and (min-width: 1081px) {
-  .lead {
-    grid-template-columns: auto 1fr auto;
-  }
-
-  .lead p {
-    grid-area: 2 / 2;
-    align-self: baseline;
-    padding-block: 0;
-  }
-}
-
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  article img {
+  picture img {
     transition: transform 0.45s ease-out;
   }
 
-  article:hover img,
-  article:has(:focus-visible) img {
+  article:hover picture img,
+  article:has(:focus-visible) picture img {
     transform: scale(1.07);
   }
 }

@@ -61,7 +61,15 @@ const SCENES = {
     async play(page) {
       await page.getByText('First orbit').click();
       await page.getByText('Go to the launch pad').click();
-      await wait(23_000);
+      // Closer than usual and level with the rocket, so that the sky behind it is space.
+      await page.evaluate(() => {
+        Object.assign(window.game.renderer.flightCamera.state, { azimuth: -0.3, elevation: 0, distance: 75 });
+      });
+      // The autopilot flies it; stop 102 km up, just before the nose cone comes off.
+      await page.waitForFunction(() => {
+        const { x, y, z } = window.game.sim.vessel.r;
+        return Math.hypot(x, y, z) - 6_371_000 > 102_000;
+      }, null, { timeout: 120_000 });
     },
   },
   'tinker-wings': {
@@ -157,7 +165,7 @@ const SCENES = {
   },
 };
 
-/** One picture per site in the shape of a laptop screen, and a wide one of the first. */
+/** One picture per site in the shape of a laptop screen, and a wide one for link previews. */
 const SHOTS = Object.keys(SCENES).map((slug) => ({ slug, name: slug, width: 1280, height: 800 }));
 SHOTS.unshift({ slug: 'baja-racer', name: 'baja-racer-wide', width: 1680, height: 700 });
 
