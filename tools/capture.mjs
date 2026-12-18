@@ -93,20 +93,72 @@ const SCENES = {
     },
   },
   'block-breaker': {
-    path: '?seed=20261205',
+    path: '?seed=20261205&map=village',
     async play(page) {
-      await page.getByRole('button', { name: 'Play' }).click();
-      await wait(1500);
+      await page.waitForFunction(() => window.game?.menu, null, { timeout: 60_000 });
+      await wait(2500);
+      // An arcade round against seven tanks; the gun follows the enemy it points at.
+      await page.evaluate(() => {
+        const { game } = window;
+        Object.assign(game.settings, {
+          mode: 'arcade', bots: 7, roundMinutes: 3, difficulty: 'medium',
+          keyboardAim: true, aimAssist: true, quality: 'high', qualityChosen: true,
+        });
+        game.settingsChanged();
+        game.arcade();
+      });
+      await page.waitForFunction(() => window.game.mode === 'playing' && window.game.round?.running, null, { timeout: 30_000 });
+      // Driving a little puts away the help about the keys.
       await page.keyboard.down('KeyW');
-      await wait(1200);
+      await wait(400);
       await page.keyboard.up('KeyW');
-      await wait(700);
-      await page.keyboard.press('Digit5'); // mega bomb
-      await wait(300);
-      await page.mouse.down();
+      // A fight on the village square: the player in the middle with a few rockets, as if
+      // from a crate, two tanks across it, and the others held still.
+      await page.evaluate(() => {
+        const { game } = window;
+        const square = game.round.arena;
+        game.fighters[0].tank.place(game.world, square.x, square.z, 0);
+      });
+      await wait(1500);
+      await page.evaluate(() => {
+        const { game } = window;
+        const [me, near, far, ...rest] = game.fighters;
+        for (const fighter of [near, far, ...rest]) {
+          fighter.bot = null;
+          Object.assign(fighter.intent.controls, { throttle: 0, steer: 0, boost: false });
+          fighter.intent.fire = false;
+        }
+        const at = me.tank.state;
+        const gun = me.tank.getBarrelDirection(me.aim.clone());
+        const length = Math.hypot(gun.x, gun.z);
+        const [fx, fz] = [gun.x / length, gun.z / length];
+        // On the cobbles near a spot ahead, not on a roof.
+        const put = (fighter, ahead, side) => {
+          for (const [a, s] of [[0, 0], [-2, 0], [0, -2], [0, 2], [-4, 0], [-2, -3], [-2, 3], [-6, 0]]) {
+            const x = at.x + fx * (ahead + a) - fz * (side + s);
+            const z = at.z + fz * (ahead + a) + fx * (side + s);
+            fighter.tank.place(game.world, x, z, at.yaw + Math.PI * 0.8);
+            if (Math.abs(fighter.tank.state.y - at.y) < 0.6) break;
+          }
+        };
+        put(near, 16, 2);
+        put(far, 22, -7);
+        // The others wait behind the player, out of the way of the gun.
+        rest.forEach((fighter, i) => put(fighter, -40, (i - 2) * 8));
+        // The two in front turn their guns on the player but hold their fire, so that
+        // nothing knocks the player's tank about before the picture.
+        for (const fighter of [near, far]) {
+          fighter.intent.aimMode = 'point';
+          Object.assign(fighter.intent.aimPoint, { x: at.x, y: at.y + 1, z: at.z });
+        }
+        me.weapons.ammo[3] = 6;
+      });
+      await wait(1500);
+      await page.keyboard.press('Digit4'); // rockets
+      await page.keyboard.down('Space');
+      // Just after the first rocket is fired.
+      await page.waitForFunction(() => window.game.fighters[0].weapons.ammo[3] < 6);
       await wait(100);
-      await page.mouse.up();
-      await wait(900);
     },
   },
   'water-cycle': {
