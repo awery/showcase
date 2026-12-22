@@ -161,6 +161,21 @@ const SCENES = {
       await wait(100);
     },
   },
+  'engine-workbench': {
+    path: '?engine=v8-crossplane',
+    async play(page) {
+      await page.waitForFunction(() => window.bench?.instance, null, { timeout: 60_000 });
+      await wait(3000);
+      await page.getByText('Auto-start').first().click();
+      await wait(15_000); // the start procedure, then the engine idling
+      // Close both side panels, so that the cutaway fills the picture.
+      await page.evaluate(() => {
+        const app = document.getElementById('app');
+        for (const el of [app, ...app.children]) el.classList.add('side-hidden', 'inst-hidden');
+      });
+      await wait(800);
+    },
+  },
   'water-cycle': {
     path: '?region=netherlands&debug&lang=en',
     async play(page) {

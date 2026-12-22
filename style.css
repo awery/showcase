@@ -42,7 +42,21 @@ h1 {
 
 main {
   display: grid;
+  gap: calc(var(--gap) * 2);
+}
+
+/* Each category is its own grid of cards, under its own title. */
+section {
+  display: grid;
   gap: var(--gap);
+}
+
+section > h2 {
+  grid-column: 1 / -1;
+  font-size: clamp(22px, 2.4vw, 30px);
+  font-weight: 800;
+  line-height: 1.1;
+  padding-inline: 4px;
 }
 
 /* One game is one card: its picture, and under it its name on a field of its own colour.
@@ -68,7 +82,7 @@ picture img {
   height: auto;
 }
 
-h2 {
+h3 {
   display: flex;
   align-items: baseline;
   gap: 0.4em;
@@ -79,7 +93,7 @@ h2 {
 }
 
 /* The game's own favicon, on a light tile because some share their colour with the card. */
-h2 img {
+h3 img {
   flex: none;
   width: 1.35em;
   height: 1.35em;
@@ -91,11 +105,11 @@ h2 img {
   background: #fffdf8;
 }
 
-h2 a {
+h3 a {
   text-decoration: none;
 }
 
-h2 a::after {
+h3 a::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -121,20 +135,20 @@ article footer a {
   padding: 10px;
 }
 
-article:hover h2 a {
+article:hover h3 a {
   text-decoration: underline;
   text-decoration-thickness: 0.09em;
 }
 
-article:has(footer a:hover) h2 a {
+article:has(footer a:hover) h3 a {
   text-decoration: none;
 }
 
-h2 a:focus-visible {
+h3 a:focus-visible {
   outline: none;
 }
 
-article:has(h2 a:focus-visible) {
+article:has(h3 a:focus-visible) {
   outline: 4px solid #1d1b18;
   outline-offset: 3px;
 }
@@ -144,9 +158,9 @@ a:focus-visible {
   outline-offset: -4px;
 }
 
-/* Rows of two, three, three and two: the first and last pairs get half the width each. */
+/* Rows of three. A category of five has two big cards on top and three below. */
 @media (min-width: 1081px) {
-  main {
+  section {
     grid-template-columns: repeat(6, 1fr);
   }
 
@@ -154,21 +168,25 @@ a:focus-visible {
     grid-column: span 2;
   }
 
-  article:nth-child(-n + 2),
-  article:nth-last-child(-n + 2) {
+  article:nth-of-type(1):nth-last-of-type(5),
+  article:nth-of-type(2):nth-last-of-type(4) {
     grid-column: span 3;
   }
 }
 
-/* Two columns: ten equal cards. */
+/* Two columns; a card left on its own takes the whole row. */
 @media (max-width: 1080px) {
-  main {
+  section {
     grid-template-columns: repeat(2, 1fr);
+  }
+
+  article:last-child:nth-of-type(odd) {
+    grid-column: 1 / -1;
   }
 }
 
 @media (max-width: 680px) {
-  main {
+  section {
     grid-template-columns: 1fr;
   }
 }
@@ -206,7 +224,7 @@ a:focus-visible {
     opacity: 1;
   }
 
-  h2 {
+  h3 {
     padding: 18px 0 20px 20px;
   }
 
