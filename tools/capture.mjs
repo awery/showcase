@@ -176,6 +176,14 @@ const SCENES = {
       await wait(800);
     },
   },
+  'power-plant': {
+    // The plant opens at full power; the reactor with a quarter cut away, the side panels put away.
+    path: '?cut=reactor&dock=0&side=0&inst=0',
+    async play(page) {
+      await page.waitForFunction(() => window.bench?.instance, null, { timeout: 120_000 });
+      await wait(8000); // until the simulation has settled and the flows fill the pipes
+    },
+  },
   'water-cycle': {
     path: '?region=netherlands&debug&lang=en',
     async play(page) {

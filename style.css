@@ -89,7 +89,7 @@ h3 {
   font-weight: 800;
   line-height: 1.05;
   padding: 18px 20px 8px;
-  font-size: clamp(18px, 6.2cqi, 27px); /* by the card's width, so a name stays on one line */
+  font-size: clamp(16px, 5.1cqi, 27px); /* by the card's width, so a name stays on one line */
 }
 
 /* The game's own favicon, on a light tile because some share their colour with the card. */
