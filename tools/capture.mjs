@@ -176,6 +176,19 @@ const SCENES = {
       await wait(800);
     },
   },
+  'wind-tunnel': {
+    path: '#ex30',
+    async play(page) {
+      await page.waitForFunction(() => window.app?.tunnel, null, { timeout: 60_000 });
+      // The speed of the air behind the car, and all three panels closed.
+      await page.getByRole('radio', { name: 'Speed', exact: true }).click();
+      for (const panel of ['shapes', 'controls', 'numbers']) {
+        await page.getByRole('button', { name: `Show or hide the ${panel}` }).click();
+      }
+      await page.mouse.move(5, 5);
+      await wait(10_000); // until the smoke has crossed the tunnel and the wake has formed
+    },
+  },
   'power-plant': {
     // The plant opens at full power; the reactor with a quarter cut away, the side panels put away.
     path: '?cut=reactor&dock=0&side=0&inst=0',

@@ -158,7 +158,7 @@ a:focus-visible {
   outline-offset: -4px;
 }
 
-/* Rows of three. A category of five has two big cards on top and three below. */
+/* Rows of three. A category of five has two big cards on top and three below; one of seven has four and three. */
 @media (min-width: 1081px) {
   section {
     grid-template-columns: repeat(6, 1fr);
@@ -169,7 +169,11 @@ a:focus-visible {
   }
 
   article:nth-of-type(1):nth-last-of-type(5),
-  article:nth-of-type(2):nth-last-of-type(4) {
+  article:nth-of-type(2):nth-last-of-type(4),
+  article:nth-of-type(1):nth-last-of-type(7),
+  article:nth-of-type(2):nth-last-of-type(6),
+  article:nth-of-type(3):nth-last-of-type(5),
+  article:nth-of-type(4):nth-last-of-type(4) {
     grid-column: span 3;
   }
 }
