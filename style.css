@@ -158,7 +158,8 @@ a:focus-visible {
   outline-offset: -4px;
 }
 
-/* Rows of three. A category of five has two big cards on top and three below; one of seven has four and three. */
+/* Rows of three. When the cards do not divide by three, the first two or four are big, two to a row,
+   so that every row is full: five are 2 + 3, seven are 2 + 2 + 3, eight are 2 + 3 + 3. */
 @media (min-width: 1081px) {
   section {
     grid-template-columns: repeat(6, 1fr);
@@ -168,12 +169,12 @@ a:focus-visible {
     grid-column: span 2;
   }
 
-  article:nth-of-type(1):nth-last-of-type(5),
-  article:nth-of-type(2):nth-last-of-type(4),
-  article:nth-of-type(1):nth-last-of-type(7),
-  article:nth-of-type(2):nth-last-of-type(6),
-  article:nth-of-type(3):nth-last-of-type(5),
-  article:nth-of-type(4):nth-last-of-type(4) {
+  article:nth-of-type(1):nth-last-of-type(3n + 2),
+  article:nth-of-type(2):nth-last-of-type(3n + 1),
+  article:nth-of-type(1):nth-last-of-type(3n + 4),
+  article:nth-of-type(2):nth-last-of-type(3n + 3),
+  article:nth-of-type(3):nth-last-of-type(3n + 2),
+  article:nth-of-type(4):nth-last-of-type(3n + 1) {
     grid-column: span 3;
   }
 }

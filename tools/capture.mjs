@@ -189,6 +189,18 @@ const SCENES = {
       await wait(10_000); // until the smoke has crossed the tunnel and the wake has formed
     },
   },
+  'wave-tank': {
+    path: '?try=prism&step=2',
+    async play(page) {
+      await page.waitForFunction(() => window.tank, null, { timeout: 60_000 });
+      // White light through a prism, with all three panels closed.
+      for (const panel of ['experiments', 'controls', 'numbers']) {
+        await page.getByRole('button', { name: `Show or hide the ${panel}` }).click();
+      }
+      await page.mouse.move(5, 5);
+      await wait(10_000); // until the light has crossed the tank and the colours have settled
+    },
+  },
   'power-plant': {
     // The plant opens at full power; the reactor with a quarter cut away, the side panels put away.
     path: '?cut=reactor&dock=0&side=0&inst=0',
